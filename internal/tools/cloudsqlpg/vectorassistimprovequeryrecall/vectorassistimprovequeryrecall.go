@@ -22,6 +22,7 @@ import (
 
 	yaml "github.com/goccy/go-yaml"
 	"github.com/googleapis/mcp-toolbox/internal/embeddingmodels"
+	"github.com/googleapis/mcp-toolbox/internal/sources"
 	"github.com/googleapis/mcp-toolbox/internal/tools"
 	"github.com/googleapis/mcp-toolbox/internal/util"
 	"github.com/googleapis/mcp-toolbox/internal/util/parameters"
@@ -223,7 +224,7 @@ func (t Tool) EmbedParams(ctx context.Context, paramValues parameters.ParamValue
 	return parameters.EmbedParams(ctx, t.allParams, paramValues, embeddingModelsMap, nil)
 }
 
-func (t Tool) Manifest(sp tools.SourceProvider) (tools.Manifest, error) {
+func (t Tool) Manifest(srcs map[string]sources.Source) (tools.Manifest, error) {
 	return t.manifest, nil
 }
 
@@ -239,7 +240,7 @@ func (t Tool) GetAuthTokenHeaderName(resourceMgr tools.SourceProvider) (string, 
 	return "Authorization", nil
 }
 
-func (t Tool) GetParameters(sp tools.SourceProvider) (parameters.Parameters, error) {
+func (t Tool) GetParameters(srcs map[string]sources.Source) (parameters.Parameters, error) {
 	return t.allParams, nil
 }
 

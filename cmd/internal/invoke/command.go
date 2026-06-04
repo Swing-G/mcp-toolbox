@@ -96,7 +96,7 @@ func runInvoke(cmd *cobra.Command, args []string, opts *internal.ToolboxOptions)
 		}
 	}
 
-	toolParams, err := tool.GetParameters(resourceMgr)
+	toolParams, err := tool.GetParameters(sourcesMap)
 	if err != nil {
 		errMsg := fmt.Errorf("error getting parameters for tool: %w", err)
 		opts.Logger.ErrorContext(ctx, errMsg.Error())

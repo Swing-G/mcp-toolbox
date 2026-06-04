@@ -127,12 +127,12 @@ type Tool interface {
 	GetAnnotations() *ToolAnnotations
 	Invoke(context.Context, SourceProvider, parameters.ParamValues, AccessToken) (any, util.ToolboxError)
 	EmbedParams(context.Context, parameters.ParamValues, map[string]embeddingmodels.EmbeddingModel) (parameters.ParamValues, error)
-	Manifest(SourceProvider) (Manifest, error)
+	Manifest(map[string]sources.Source) (Manifest, error)
 	Authorized([]string) bool
 	RequiresClientAuthorization(SourceProvider) (bool, error)
 	ToConfig() ToolConfig
 	GetAuthTokenHeaderName(SourceProvider) (string, error)
-	GetParameters(SourceProvider) (parameters.Parameters, error)
+	GetParameters(map[string]sources.Source) (parameters.Parameters, error)
 	GetScopesRequired() []string
 }
 
@@ -167,6 +167,23 @@ func IsAuthorized(authRequiredSources []string, verifiedAuthServices []string) b
 func GetCompatibleSource[T any](resourceMgr SourceProvider, sourceName, toolName, toolType string) (T, error) {
 	var zero T
 	s, ok := resourceMgr.GetSource(sourceName)
+	if !ok {
+		return zero, fmt.Errorf("unable to retrieve source %q for tool %q", sourceName, toolName)
+	}
+	source, ok := s.(T)
+	if !ok {
+		return zero, fmt.Errorf("invalid source for %q tool: source %q is not a compatible type", toolType, sourceName)
+	}
+	return source, nil
+}
+
+// GetCompatibleSourceFromMap looks up a source by name from a sources map and
+// asserts it to the requested type. It mirrors GetCompatibleSource for callers
+// that hold the sources map directly (Manifest/GetParameters) rather than a
+// SourceProvider.
+func GetCompatibleSourceFromMap[T any](srcs map[string]sources.Source, sourceName, toolName, toolType string) (T, error) {
+	var zero T
+	s, ok := srcs[sourceName]
 	if !ok {
 		return zero, fmt.Errorf("unable to retrieve source %q for tool %q", sourceName, toolName)
 	}
@@ -234,11 +251,11 @@ func (b BaseTool[T]) GetAnnotations() *ToolAnnotations { return b.annotations }
 // Manifest returns the precomputed metadata. It and GetParameters stay trivial
 // and never call each other: embedded methods have no virtual dispatch, so a
 // BaseTool method calling another would miss a concrete tool's override.
-func (b BaseTool[T]) Manifest(_ SourceProvider) (Manifest, error) {
+func (b BaseTool[T]) Manifest(_ map[string]sources.Source) (Manifest, error) {
 	return b.metadata, nil
 }
 
-func (b BaseTool[T]) GetParameters(_ SourceProvider) (parameters.Parameters, error) {
+func (b BaseTool[T]) GetParameters(_ map[string]sources.Source) (parameters.Parameters, error) {
 	return b.StaticParameters, nil
 }
 

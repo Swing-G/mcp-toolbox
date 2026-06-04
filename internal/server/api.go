@@ -77,7 +77,7 @@ func toolsetHandler(s *Server, w http.ResponseWriter, r *http.Request) {
 	toolsManifest := make(map[string]tools.Manifest, len(toolset.Tools))
 	for _, tool := range toolset.Tools {
 		var m tools.Manifest
-		m, err = (*tool).Manifest(s.ResourceMgr)
+		m, err = (*tool).Manifest(s.ResourceMgr.GetSourcesMap())
 		if err != nil {
 			err = fmt.Errorf("error generating manifest for tool %q: %w", (*tool).GetName(), err)
 			s.logger.DebugContext(ctx, err.Error())
@@ -117,7 +117,7 @@ func toolGetHandler(s *Server, w http.ResponseWriter, r *http.Request) {
 		_ = render.Render(w, r, newErrResponse(err, http.StatusNotFound))
 		return
 	}
-	toolManifest, err := tool.Manifest(s.ResourceMgr)
+	toolManifest, err := tool.Manifest(s.ResourceMgr.GetSourcesMap())
 	if err != nil {
 		err = fmt.Errorf("error generating manifest for tool %q: %w", toolName, err)
 		s.logger.DebugContext(ctx, err.Error())
@@ -233,7 +233,7 @@ func toolInvokeHandler(s *Server, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	toolParams, err := tool.GetParameters(s.ResourceMgr)
+	toolParams, err := tool.GetParameters(s.ResourceMgr.GetSourcesMap())
 	if err != nil {
 		err = fmt.Errorf("error getting parameters for tool: %w", err)
 		s.logger.DebugContext(ctx, err.Error())

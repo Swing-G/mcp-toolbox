@@ -20,6 +20,7 @@ import (
 	"strings"
 	"text/template"
 
+	"github.com/googleapis/mcp-toolbox/internal/sources"
 	"github.com/googleapis/mcp-toolbox/internal/tools"
 	"github.com/googleapis/mcp-toolbox/internal/util/parameters"
 )
@@ -71,7 +72,7 @@ type skillTemplateData struct {
 // generateSkillMarkdown generates the content of the SKILL.md file.
 // It includes usage instructions and a reference section for each tool in the skill,
 // detailing its description and parameters.
-func generateSkillMarkdown(sp tools.SourceProvider, skillName, skillDescription, additionalNotes string, toolsMap map[string]tools.Tool, envVars map[string]string) (string, error) {
+func generateSkillMarkdown(srcs map[string]sources.Source, skillName, skillDescription, additionalNotes string, toolsMap map[string]tools.Tool, envVars map[string]string) (string, error) {
 	var toolsData []toolTemplateData
 
 	// Order tools based on name
@@ -83,7 +84,7 @@ func generateSkillMarkdown(sp tools.SourceProvider, skillName, skillDescription,
 
 	for _, name := range toolNames {
 		tool := toolsMap[name]
-		manifest, err := tool.Manifest(sp)
+		manifest, err := tool.Manifest(srcs)
 		if err != nil {
 			return "", fmt.Errorf("error generating manifest for tool %q: %w", name, err)
 		}

@@ -20,6 +20,7 @@ import (
 	"net/http"
 
 	"github.com/goccy/go-yaml"
+	"github.com/googleapis/mcp-toolbox/internal/sources"
 	"github.com/googleapis/mcp-toolbox/internal/tools"
 	"github.com/googleapis/mcp-toolbox/internal/tools/cloudhealthcare/common"
 	"github.com/googleapis/mcp-toolbox/internal/util"
@@ -121,8 +122,8 @@ func (t Tool) RequiresClientAuthorization(resourceMgr tools.SourceProvider) (boo
 }
 
 // resolveParams builds the tool's parameters using the source's configured FHIR/DICOM stores.
-func (t Tool) resolveParams(sp tools.SourceProvider) (parameters.Parameters, error) {
-	s, err := tools.GetCompatibleSource[compatibleSource](sp, t.Cfg.Source, t.Cfg.Name, t.Cfg.Type)
+func (t Tool) resolveParams(srcs map[string]sources.Source) (parameters.Parameters, error) {
+	s, err := tools.GetCompatibleSourceFromMap[compatibleSource](srcs, t.Cfg.Source, t.Cfg.Name, t.Cfg.Type)
 	if err != nil {
 		return nil, err
 	}
@@ -135,13 +136,13 @@ func (t Tool) resolveParams(sp tools.SourceProvider) (parameters.Parameters, err
 }
 
 // GetParameters returns the tool's parameters, resolved against the source.
-func (t Tool) GetParameters(sp tools.SourceProvider) (parameters.Parameters, error) {
-	return t.resolveParams(sp)
+func (t Tool) GetParameters(srcs map[string]sources.Source) (parameters.Parameters, error) {
+	return t.resolveParams(srcs)
 }
 
 // Manifest returns the tool's manifest, resolved against the source.
-func (t Tool) Manifest(sp tools.SourceProvider) (tools.Manifest, error) {
-	allParameters, err := t.resolveParams(sp)
+func (t Tool) Manifest(srcs map[string]sources.Source) (tools.Manifest, error) {
+	allParameters, err := t.resolveParams(srcs)
 	if err != nil {
 		return tools.Manifest{}, err
 	}
